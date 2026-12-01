@@ -4,330 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>멜론 다음 곡 예약하기 비교</title>
-<meta name="description" content="멜론 APP 다음 곡 예약하기 기능 개선, AS-IS와 TO-BE를 같은 과업으로 직접 눌러 비교합니다.">
+<meta name="description" content="멜론 APP 다음 곡 예약하기, AS-IS 5 Depth와 TO-BE 2 Depth를 나란히 눌러 비교합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root{
-    --bg:#FFFFFF; --text:#37352F; --sub:#787774; --faint:#A5A29C; --line:#E9E9E7; --soft:#F7F6F3;
-    --acc:#D27B2D; --acc-soft:rgba(210,123,45,.12); --asis:#9B9A97; --phone:#141414;
-  }
+  :root{ --bg:#000; --text:#F2F2F0; --sub:#8E8D8A; --dim:#3A3A38; --acc:#D27B2D; --acc-soft:rgba(210,123,45,.14); }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text)}
-  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.6;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1232px;margin:0 auto;padding:28px 24px 24px}
-  button{font:inherit;color:inherit}
-
-  /* 머리 */
-  .eyebrow{font-size:13px;color:var(--sub);margin:0 0 4px}
-  h1{font-size:24px;line-height:1.35;font-weight:700;margin:0 0 16px;letter-spacing:-.02em}
-  .task{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:6px;padding:14px 18px}
-  .task p{margin:0}
-  .task .lab{font-size:13px;font-weight:600;color:var(--acc);margin-right:10px}
-  .task .how{font-size:13px;color:var(--sub);margin-top:2px}
-  .tools{display:flex;gap:8px;flex-shrink:0}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
-  .btn:hover{background:var(--soft)}
-  .btn[aria-pressed="true"]{border-color:var(--text)}
-
-  /* 두 열 */
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px}
-  .col-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
-  .col-head h2{margin:0;font-size:17px;font-weight:700}
-  .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:4px;margin-right:8px;vertical-align:2px}
-  .asis .tag{background:#EDECE9;color:#5F5E5B}
-  .tobe .tag{background:var(--acc-soft);color:var(--acc)}
-  .count{font-size:13px;color:var(--sub);white-space:nowrap}
-  .count b{font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
-  .count .done{display:none;margin-left:6px;font-weight:600;color:var(--acc)}
-  .col.is-done .count .done{display:inline}
-  .col-body{display:grid;grid-template-columns:236px 1fr;gap:22px;align-items:start}
-
-  /* 휴대폰 */
-  .phone{background:var(--phone);border-radius:34px;padding:7px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
-  .screen{position:relative;aspect-ratio:402/874;border-radius:28px;overflow:hidden;background:#111;cursor:pointer}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .stage{display:flex;justify-content:center;gap:clamp(16px,6vw,88px);padding:36px 16px 20px}
+  .side{width:min(300px,44vw);display:flex;flex-direction:column;align-items:center}
+  .head{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
+  .name{font-size:clamp(14px,2.6vw,18px);font-weight:700;letter-spacing:.02em}
+  .tobe .name{color:var(--acc)}
+  .depth{display:flex;align-items:center;gap:8px;font-size:clamp(11px,2vw,13px);color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dots{display:flex;gap:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:background .2s}
+  .asis .dots i.on{background:var(--text)}
+  .tobe .dots i.on{background:var(--acc)}
+  .depth b{color:var(--text);font-weight:600}
+  .phone{width:100%;background:#1C1C1B;border-radius:clamp(22px,4vw,38px);padding:clamp(4px,.8vw,7px);box-shadow:0 0 0 1px #2A2A28}
+  .screen{position:relative;aspect-ratio:402/874;border-radius:clamp(18px,3.4vw,31px);overflow:hidden;background:#111;cursor:pointer}
   .screen img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .hot{position:absolute;border:2px solid var(--acc);border-radius:8px;background:var(--acc-soft);padding:0;cursor:pointer;animation:pulse 1.6s ease-out infinite}
-  .hot:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  .hide-hints .hot{border-color:transparent;background:transparent;animation:none}
-  .hide-hints .hot.flash{border-color:var(--acc);background:var(--acc-soft);animation:pulse 1.6s ease-out infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(210,123,45,.55)}70%{box-shadow:0 0 0 10px rgba(210,123,45,0)}100%{box-shadow:0 0 0 0 rgba(210,123,45,0)}}
+  .hot.flash{animation:pulse .5s ease-out 3}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(210,123,45,.6)}70%{box-shadow:0 0 0 10px rgba(210,123,45,0)}100%{box-shadow:0 0 0 0 rgba(210,123,45,0)}}
   .toast-old{position:absolute;left:24.05%;top:81.2%;width:51.9%;opacity:0;transition:opacity .15s;pointer-events:none}
   .toast-old.on{opacity:1}
-  .phone-wrap{position:relative}
-  .timer{position:absolute;left:0;right:0;top:100%;margin-top:6px;text-align:center;font-size:12px;color:var(--acc);font-weight:600;opacity:0;transition:opacity .15s;pointer-events:none;font-variant-numeric:tabular-nums}
-  .timer.on{opacity:1}
-
-  /* 단계 */
-  .steps{list-style:none;margin:0;padding:0}
-  .steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;padding:4px 0;color:var(--faint)}
-  .steps .n{flex:0 0 20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:0}
-  .steps li.cur{color:var(--text);font-weight:600}
-  .steps li.cur .n{background:var(--acc);border-color:var(--acc);color:#fff}
-  .steps li.ok{color:var(--sub)}
-  .steps li.ok .n{background:var(--text);border-color:var(--text);color:#fff}
-  .steps li.end{margin-top:2px;border-top:1px dashed var(--line);padding-top:8px}
-  .steps li.end .n{border-style:dashed}
-  .note{background:var(--soft);border-radius:6px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:12px 0 0;min-height:66px}
-  .note b{color:var(--acc);font-weight:600}
-  .asis .note b{color:var(--text)}
-
-  /* 평가 결과 */
-  .res{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
-  .res-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .res-h h3{margin:0;font-size:13px;font-weight:600;color:var(--sub)}
-  .big{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
-  .big small{font-size:12px;font-weight:500;color:var(--sub);margin-left:4px;letter-spacing:0}
-  .bars{margin:8px 0 0;padding:0;list-style:none}
-  .bars li{display:grid;grid-template-columns:22px 1fr 32px;gap:6px;align-items:center;font-size:11.5px;color:var(--sub);height:17px;font-variant-numeric:tabular-nums}
-  .track{position:relative;height:8px;background:#F1F1EF;border-radius:2px}
-  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
-  .asis .fill{background:var(--asis)}
-  .tobe .fill{background:var(--acc)}
-  .std{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed var(--text)}
-  .bars li .v{text-align:right;color:var(--text)}
-  .legend{font-size:11.5px;color:var(--sub);margin-top:4px}
-  .legend i{display:inline-block;width:0;height:10px;border-left:1.5px dashed var(--text);margin:0 4px -1px 0}
-  .aware{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
-  .chip{width:22px;height:22px;border-radius:50%;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-  .chip.s{background:var(--text);color:#fff}
-  .chip.p{background:#fff;color:var(--text);border:1.5px solid var(--text)}
-  .chip.f{background:#F1F1EF;color:var(--faint)}
-  .aware span.t{margin-left:4px}
-  .gaze{font-size:12.5px;color:var(--sub);margin:6px 0 0;line-height:1.5}
-
-  /* 아래 */
-  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
-  .foot a{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(55,53,47,.4)}
-  .foot p{margin:0}
-
-  @media (max-width:1060px){
-    .cols{grid-template-columns:1fr;gap:34px}
-    .col-body{grid-template-columns:240px 1fr}
-  }
-  @media (max-width:560px){
-    .wrap{padding:20px 16px}
-    h1{font-size:21px}
-    .col-body{grid-template-columns:1fr}
-    .phone{width:min(260px,78vw);margin:0 auto}
-    .phone-wrap{margin-bottom:26px}
-  }
+  .reset{display:block;margin:6px auto 22px;background:none;border:0;color:var(--sub);font:inherit;font-size:13px;cursor:pointer;padding:6px 10px}
+  .reset:hover{color:var(--text)}
+  @media (max-width:560px){ .head{flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px} }
   @media (prefers-reduced-motion:reduce){ .hot{animation:none} }
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <p class="eyebrow">[멜론 APP] 다음 곡 예약하기 기능 개선</p>
-  <h1>같은 과업을 AS-IS와 TO-BE에서 직접 해 보세요</h1>
-  <div class="task">
-    <div>
-      <p><span class="lab">과업</span>지금 듣는 노래가 끝나면 고요의 'Return'이 바로 이어 나오게 예약하세요.</p>
-      <p class="how">휴대폰 화면의 주황색 테두리를 누르면 다음 화면으로 넘어갑니다.</p>
-    </div>
-    <div class="tools">
-      <button class="btn" id="hintBtn" type="button" aria-pressed="false">누를 곳 숨기기</button>
-      <button class="btn" id="resetAll" type="button">모두 처음부터</button>
-    </div>
-  </div>
-
-  <div class="cols">
-    <!-- AS-IS -->
-    <section class="col asis" id="asis">
-      <div class="col-head">
-        <h2><span class="tag">AS-IS</span>지금의 멜론</h2>
-        <span class="count">누른 횟수 <b data-count>0</b> / 5<span class="done">예약 완료</span></span>
-      </div>
-      <div class="col-body">
-        <div class="phone"><div class="screen" data-screen>
-          <img class="shot" data-shot src="img/asis/1.jpg" alt="">
-          <img class="toast-old" data-toast src="img/asis/toast.png" alt="1곡을 재생목록에 담았습니다.">
-        </div></div>
-        <div>
-          <ol class="steps" data-steps>
-            <li><span class="n">1</span>곡 누르기</li>
-            <li><span class="n">2</span>'담기' 누르기</li>
-            <li><span class="n">3</span>'맨 처음' 누르기</li>
-            <li><span class="n">4</span>'재생 중인 곡 바로 뒤' 고르기</li>
-            <li><span class="n">5</span>'재생 목록에 담기' 누르기</li>
-            <li class="end"><span class="n">✓</span>예약 완료, 확인 메시지 약 1초</li>
-          </ol>
-          <p class="note" data-note></p>
-          <div class="res">
-            <div class="res-h"><h3>1차 사용성 평가 (참가자 5명)</h3></div>
-            <div class="big">68.6초<small>평균 수행 시간</small></div>
-            <ul class="bars" data-bars data-std="14" data-vals="35,78,94,83,53"></ul>
-            <p class="legend"><i></i>기준 시간 14초 (팀원 수행), 참가자 2와 3은 1분 넘게 찾다가 포기</p>
-            <div class="aware">기능 인지
-              <span class="chip s" title="완전 인지, 성공">S</span><span class="chip f" title="실패">F</span><span class="chip f" title="실패">F</span><span class="chip p" title="기능 인지 실패, 수행 성공">P</span><span class="chip p" title="기능 인지, 추가 탐색">P</span>
-              <span class="t">성공 1, 부분 성공 2, 실패 2</span></div>
-            <p class="gaze">시선이 곡 정보에서 메뉴, 실행 버튼으로 곧게 모인 참가자는 1명이었습니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TO-BE -->
-    <section class="col tobe" id="tobe">
-      <div class="col-head">
-        <h2><span class="tag">TO-BE</span>개선안</h2>
-        <span class="count">누른 횟수 <b data-count>0</b> / 2<span class="done">예약 완료</span></span>
-      </div>
-      <div class="col-body">
-        <div class="phone-wrap"><div class="phone"><div class="screen" data-screen>
-          <img class="shot" data-shot src="img/tobe/1.jpg" alt="">
-        </div></div><span class="timer" data-timer aria-live="polite"></span></div>
-        <div>
-          <ol class="steps" data-steps>
-            <li><span class="n">1</span>더보기(⋮) 누르기</li>
-            <li><span class="n">2</span>'다음에 재생' 누르기</li>
-            <li class="end"><span class="n">✓</span>예약 완료, 토스트 3초와 '열기'</li>
-          </ol>
-          <p class="note" data-note></p>
-          <div class="res">
-            <div class="res-h"><h3>2차 사용성 평가 (참가자 5명)</h3></div>
-            <div class="big">14.8초<small>평균 수행 시간</small></div>
-            <ul class="bars" data-bars data-std="8" data-vals="11,29,11,12,11"></ul>
-            <p class="legend"><i></i>기준 시간 8초 (팀원 수행)</p>
-            <div class="aware">기능 인지
-              <span class="chip s">S</span><span class="chip s">S</span><span class="chip s">S</span><span class="chip s">S</span><span class="chip s">S</span>
-              <span class="t">성공 5</span></div>
-            <p class="gaze">모든 참가자의 시선이 '다음에 재생'과 아래 토스트 영역에 머물렀습니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="foot">
-    <p><a href="https://www.figma.com/proto/jQBDAYI13hoiTR8r7PGiqP/%EB%AF%B8%ED%94%84-%EA%B3%A0%EC%88%98%EC%A4%80-%ED%94%84%EB%A1%9C%ED%86%A0%ED%83%80%EC%9D%B4%ED%95%91?node-id=57-3&amp;page-id=0%3A1&amp;starting-point-node-id=57%3A3&amp;scaling=scale-down" target="_blank" rel="noopener">Figma 원본 프로토타입 새 창에서 열기 ↗</a></p>
-    <p>수업(미디어프로토타이핑) 개선 제안으로, 멜론 공식 서비스와 관계없습니다. 수치는 기능 개선 보고서의 1차, 2차 사용성 평가 결과입니다.</p>
-  </div>
-</div>
+<main class="stage">
+  <section class="side asis" id="asis" aria-label="AS-IS">
+    <div class="head"><span class="name">AS-IS</span><span class="depth"><span class="dots" data-dots></span><span><b data-n>0</b> / 5 Depth</span></span></div>
+    <div class="phone"><div class="screen" data-screen>
+      <img class="shot" data-shot src="img/asis/1.jpg" alt="AS-IS 화면">
+      <img class="toast-old" data-toast src="img/asis/toast.png" alt="">
+    </div></div>
+  </section>
+  <section class="side tobe" id="tobe" aria-label="TO-BE">
+    <div class="head"><span class="name">TO-BE</span><span class="depth"><span class="dots" data-dots></span><span><b data-n>0</b> / 2 Depth</span></span></div>
+    <div class="phone"><div class="screen" data-screen>
+      <img class="shot" data-shot src="img/tobe/1.jpg" alt="TO-BE 화면">
+    </div></div>
+  </section>
+</main>
+<button class="reset" id="reset" type="button">↺ 처음부터</button>
 
 <script>
 (function(){
   // 좌표는 402×874 화면 기준 [x, y, w, h]
   var FLOWS = {
-    asis: {
-      max: 5,
-      states: [
-        {img:"img/asis/1.jpg", hot:[10,265,320,50], label:"곡 Return 누르기", count:true,
-         note:"곡을 눌러 메뉴를 엽니다. 1차 평가에서 참가자 5명은 <b>모두 더보기(⋮)부터 눌렀지만</b>, 예약 기능은 그 안에 없었습니다."},
-        {img:"img/asis/2.jpg", hot:[312,785,85,65], label:"담기 누르기", count:true,
-         note:"곡을 누르면 재생 대신 아래에 담기 막대가 열립니다. 곡을 누르면 바로 재생되는 <b>다른 음악 앱과 다르게</b> 움직입니다."},
-        {img:"img/asis/3.jpg", hot:[290,742,108,40], label:"맨 처음 누르기", count:true,
-         note:"예약할 위치는 '재생 목록에 담기' 오른쪽의 <b>'맨 처음' 글자</b>를 눌러야 바꿀 수 있습니다."},
-        {img:"img/asis/4.jpg", hot:[5,740,392,44], label:"재생 중인 곡 바로 뒤 고르기", count:true,
-         note:"'목록 맨 처음', '재생 중인 곡 바로 뒤', '목록 맨 끝' 가운데 하나를 고릅니다."},
-        {img:"img/asis/5.jpg", hot:[5,742,285,42], label:"재생 목록에 담기 누르기", count:true,
-         note:"위치를 고른 뒤 <b>다시 '재생 목록에 담기'</b>를 눌러야 예약이 끝납니다. 곡 하나를 예약하는 데 5단계를 거칩니다."},
-        {img:"img/asis/1.jpg", hot:[345,742,40,38], label:"재생목록 열기", done:true, toast:1000,
-         note:"예약 완료. 확인 메시지는 <b>약 1초 동안 작게</b> 떴다 사라집니다. 예약됐는지 보려면 오른쪽 아래 재생목록 버튼을 눌러 직접 확인해야 합니다."},
-        {img:"img/asis/list.jpg", done:true,
-         note:"재생목록에서 예약한 곡이 <b>다른 곡과 똑같이 보여</b>, 제대로 들어갔는지 알기 어렵습니다."}
-      ]
-    },
-    tobe: {
-      max: 2,
-      states: [
-        {img:"img/tobe/1.jpg", hot:[362,278,36,42], label:"더보기 누르기", count:true,
-         note:"참가자들이 가장 먼저 누른 <b>더보기(⋮)</b> 안에 예약 기능을 넣었습니다."},
-        {img:"img/tobe/2.jpg", hot:[20,505,115,100], label:"다음에 재생 누르기", count:true,
-         note:"자주 쓰는 기능 세 개를 위 그룹으로 올리고, 맨 앞에 <b>'다음에 재생'</b>을 두었습니다."},
-        {img:"img/tobe/3.jpg", hot:[315,688,75,50], label:"열기 누르기", done:true, timed:3000,
-         after:{img:"img/tobe/1.jpg", hot:[355,765,38,38], label:"재생목록 열기",
-                note:"토스트가 사라진 뒤에는 오른쪽 아래 재생목록 버튼으로 확인할 수 있습니다."},
-         note:"예약 완료. 토스트를 키우고 <b>3초 동안</b> 보여 줍니다. 오른쪽 <b>'열기'</b>를 누르면 바로 재생목록으로 갑니다."},
-        {img:"img/tobe/4.jpg", done:true,
-         note:"예약한 곡 아래에 <b>아이콘</b>이 붙어 일반 곡과 구분됩니다."}
-      ]
-    }
+    asis: { max:5, states:[
+      {img:"img/asis/1.jpg", hot:[10,252,320,52], label:"곡 누르기", count:true},
+      {img:"img/asis/2.jpg", hot:[312,785,85,65], label:"담기", count:true},
+      {img:"img/asis/3.jpg", hot:[290,742,108,40], label:"맨 처음", count:true},
+      {img:"img/asis/4.jpg", hot:[5,740,392,44], label:"재생 중인 곡 바로 뒤", count:true},
+      {img:"img/asis/5.jpg", hot:[5,742,285,42], label:"재생 목록에 담기", count:true},
+      {img:"img/asis/1.jpg", hot:[345,742,40,38], label:"재생목록 열기", toast:1000},
+      {img:"img/asis/list.jpg"}
+    ]},
+    tobe: { max:2, states:[
+      {img:"img/tobe/1.jpg", hot:[362,256,36,40], label:"더보기", count:true},
+      {img:"img/tobe/2.jpg", hot:[20,485,113,108], label:"다음에 재생", count:true},
+      {img:"img/tobe/3.jpg", hot:[318,664,74,52], label:"열기", timed:3000,
+       after:{img:"img/tobe/1.jpg", hot:[352,740,40,38], label:"재생목록 열기"}},
+      {img:"img/tobe/4.jpg"}
+    ]}
   };
-
-  // 미리 불러오기
   Object.keys(FLOWS).forEach(function(k){ FLOWS[k].states.forEach(function(s){ new Image().src=s.img; }); });
   new Image().src="img/asis/toast.png";
-
-  function pct(v,base){ return (v/base*100).toFixed(3)+"%"; }
+  function pct(v,b){ return (v/b*100).toFixed(3)+"%"; }
 
   function Side(id){
     var root=document.getElementById(id), flow=FLOWS[id];
     var screen=root.querySelector("[data-screen]"), shot=root.querySelector("[data-shot]");
-    var note=root.querySelector("[data-note]"), countEl=root.querySelector("[data-count]");
-    var steps=[].slice.call(root.querySelectorAll("[data-steps] li"));
-    var toast=root.querySelector("[data-toast]"), timer=root.querySelector("[data-timer]");
-    var idx=0, taps=0, hotEl=null, timers=[];
-
-    function clearTimers(){ timers.forEach(clearTimeout); timers.forEach(clearInterval); timers=[]; }
-    function setHot(h,label,onTap){
+    var nEl=root.querySelector("[data-n]"), dotsEl=root.querySelector("[data-dots]"), toast=root.querySelector("[data-toast]");
+    for(var i=0;i<flow.max;i++) dotsEl.appendChild(document.createElement("i"));
+    var dots=[].slice.call(dotsEl.children), hotEl=null, timers=[], depth=0;
+    function clear(){ timers.forEach(clearTimeout); timers=[]; }
+    function setHot(h,label,fn){
       if(hotEl){ hotEl.remove(); hotEl=null; }
       if(!h) return;
-      hotEl=document.createElement("button"); hotEl.type="button"; hotEl.className="hot";
-      hotEl.setAttribute("aria-label",label||"다음");
-      hotEl.style.left=pct(h[0],402); hotEl.style.top=pct(h[1],874);
-      hotEl.style.width=pct(h[2],402); hotEl.style.height=pct(h[3],874);
-      hotEl.addEventListener("click",function(e){ e.stopPropagation(); onTap(); });
+      hotEl=document.createElement("button"); hotEl.type="button"; hotEl.className="hot"; hotEl.setAttribute("aria-label",label);
+      hotEl.style.left=pct(h[0],402); hotEl.style.top=pct(h[1],874); hotEl.style.width=pct(h[2],402); hotEl.style.height=pct(h[3],874);
+      hotEl.addEventListener("click",function(e){ e.stopPropagation(); fn(); });
       screen.appendChild(hotEl);
     }
-    function paintSteps(){
-      var n=flow.max;
-      steps.forEach(function(li,i){
-        li.classList.remove("cur","ok");
-        if(i<n){ if(i<Math.min(idx,n)) li.classList.add("ok"); else if(i===idx) li.classList.add("cur"); }
-        else if(idx>=n){ li.classList.add("cur"); }
-      });
-      countEl.textContent=taps;
-      root.classList.toggle("is-done", idx>=n);
-    }
+    function paint(){ nEl.textContent=depth; dots.forEach(function(d,i){ d.classList.toggle("on",i<depth); }); }
     function go(i){
-      clearTimers(); idx=i; var s=flow.states[i];
-      shot.src=s.img; note.innerHTML=s.note;
+      clear(); var s=flow.states[i]; shot.src=s.img;
       if(toast) toast.classList.remove("on");
-      if(timer) timer.classList.remove("on");
-      setHot(s.hot,s.label,function(){ if(s.count) taps++; go(i+1); });
-      if(s.toast && toast){
-        toast.classList.add("on");
-        timers.push(setTimeout(function(){ toast.classList.remove("on"); }, s.toast));
-      }
-      if(s.timed){
-        var left=s.timed/1000; timer.textContent="토스트가 "+left+"초 뒤에 사라집니다"; timer.classList.add("on");
-        var iv=setInterval(function(){ left--; if(left>0) timer.textContent="토스트가 "+left+"초 뒤에 사라집니다"; },1000); timers.push(iv);
-        timers.push(setTimeout(function(){
-          clearInterval(iv); timer.classList.remove("on");
-          var a=s.after; shot.src=a.img; note.innerHTML=a.note;
-          setHot(a.hot,a.label,function(){ go(i+1); });
-        }, s.timed));
-      }
-      paintSteps();
+      setHot(s.hot,s.label,function(){ if(s.count) depth++; go(i+1); });
+      if(s.toast){ toast.classList.add("on"); timers.push(setTimeout(function(){ toast.classList.remove("on"); },s.toast)); }
+      if(s.timed){ timers.push(setTimeout(function(){ shot.src=s.after.img; setHot(s.after.hot,s.after.label,function(){ go(i+1); }); },s.timed)); }
+      paint();
     }
     screen.addEventListener("click",function(){
-      if(!hotEl) return;
-      hotEl.classList.remove("flash"); void hotEl.offsetWidth; hotEl.classList.add("flash");
-      setTimeout(function(){ if(hotEl) hotEl.classList.remove("flash"); },1800);
+      if(!hotEl) return; var h=hotEl; h.classList.remove("flash"); void h.offsetWidth; h.classList.add("flash");
+      setTimeout(function(){ h.classList.remove("flash"); },1600);
     });
-    return { reset:function(){ taps=0; go(0); } };
+    return { reset:function(){ depth=0; go(0); } };
   }
-
-  // 평가 막대 (두 열 같은 눈금 0~100초)
-  [].forEach.call(document.querySelectorAll("[data-bars]"),function(ul){
-    var vals=ul.getAttribute("data-vals").split(",").map(Number), std=+ul.getAttribute("data-std"), MAX=100;
-    vals.forEach(function(v,i){
-      var li=document.createElement("li");
-      li.innerHTML='<span>P'+(i+1)+'</span><span class="track"><span class="fill" style="width:'+(v/MAX*100)+'%"></span><span class="std" style="left:'+(std/MAX*100)+'%"></span></span><span class="v">'+v+'초</span>';
-      ul.appendChild(li);
-    });
-  });
-
   var sides=[Side("asis"),Side("tobe")];
   sides.forEach(function(s){ s.reset(); });
-
-  // 열마다 처음부터 (단계 목록 제목 옆 대신 머리 클릭 없이, 모두 처음부터 버튼 하나)
-  document.getElementById("resetAll").addEventListener("click",function(){ sides.forEach(function(s){ s.reset(); }); });
-  var hintBtn=document.getElementById("hintBtn"), app=document.getElementById("app");
-  hintBtn.addEventListener("click",function(){
-    var on=app.classList.toggle("hide-hints");
-    hintBtn.setAttribute("aria-pressed",on?"true":"false");
-    hintBtn.textContent=on?"누를 곳 보이기":"누를 곳 숨기기";
-  });
+  document.getElementById("reset").addEventListener("click",function(){ sides.forEach(function(s){ s.reset(); }); });
 })();
 </script>
 </body>
