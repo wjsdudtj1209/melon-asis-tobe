@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>멜론 다음 곡 예약하기 비교</title>
-<meta name="description" content="멜론 APP 다음 곡 예약하기, AS-IS 5 Depth와 TO-BE 2 Depth를 나란히 눌러 비교합니다.">
+<meta name="description" content="멜론 APP 다음 곡 예약하기, AS-IS 5 Depth와 TO-BE 2 Depth를 나란히 비교합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root{ --bg:#000; --text:#F2F2F0; --sub:#8E8D8A; --dim:#3A3A38; --acc:#D27B2D; --acc-soft:rgba(210,123,45,.14); }
+  :root{ --bg:#000; --text:#F2F2F0; --sub:#8E8D8A; --dim:#3A3A38; --acc:#58C155; }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text)}
   body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-  .stage{display:flex;justify-content:center;gap:clamp(16px,6vw,88px);padding:36px 16px 20px}
+  .stage{display:flex;justify-content:center;gap:clamp(16px,6vw,88px);padding:36px 16px 16px}
   .side{width:min(300px,44vw);display:flex;flex-direction:column;align-items:center}
   .head{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
   .name{font-size:clamp(14px,2.6vw,18px);font-weight:700;letter-spacing:.02em}
@@ -22,37 +22,53 @@
   .asis .dots i.on{background:var(--text)}
   .tobe .dots i.on{background:var(--acc)}
   .depth b{color:var(--text);font-weight:600}
+  .tobe.done .depth b{color:var(--acc)}
   .phone{width:100%;background:#1C1C1B;border-radius:clamp(22px,4vw,38px);padding:clamp(4px,.8vw,7px);box-shadow:0 0 0 1px #2A2A28}
   .screen{position:relative;aspect-ratio:402/874;border-radius:clamp(18px,3.4vw,31px);overflow:hidden;background:#111;cursor:pointer}
   .screen img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .hot{position:absolute;border:2px solid var(--acc);border-radius:8px;background:var(--acc-soft);padding:0;cursor:pointer;animation:pulse 1.6s ease-out infinite}
+  /* 누를 곳: 직접 조작할 때만 보임 */
+  .hot{position:absolute;border:2px solid rgba(255,255,255,.9);border-radius:8px;background:rgba(255,255,255,.08);padding:0;cursor:pointer;animation:pulse 1.6s ease-out infinite}
+  .auto .hot{border-color:transparent;background:transparent;animation:none}
   .hot.flash{animation:pulse .5s ease-out 3}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(210,123,45,.6)}70%{box-shadow:0 0 0 10px rgba(210,123,45,0)}100%{box-shadow:0 0 0 0 rgba(210,123,45,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  /* 자동 재생 터치 표시 */
+  .touch{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.6);background:rgba(255,255,255,.45);box-shadow:0 0 0 2px rgba(255,255,255,.85);pointer-events:none;opacity:0}
+  .touch.go{animation:tap .55s ease-out forwards}
+  @keyframes tap{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
   .toast-old{position:absolute;left:24.05%;top:81.2%;width:51.9%;opacity:0;transition:opacity .15s;pointer-events:none}
   .toast-old.on{opacity:1}
-  .reset{display:block;margin:6px auto 22px;background:none;border:0;color:var(--sub);font:inherit;font-size:13px;cursor:pointer;padding:6px 10px}
-  .reset:hover{color:var(--text)}
-  @media (max-width:560px){ .head{flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px} }
+  .bar{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 22px;font-size:13px;color:var(--sub)}
+  .bar button{background:none;border:0;color:var(--sub);font:inherit;cursor:pointer;padding:6px 10px}
+  .bar button:hover{color:var(--text)}
+  .bar .tip{padding:6px 4px}
+  .bar [hidden]{display:none}
+  @media (max-width:560px){ .head{flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px} .bar{flex-wrap:wrap} }
   @media (prefers-reduced-motion:reduce){ .hot{animation:none} }
 </style>
 </head>
 <body>
-<main class="stage">
+<main class="stage auto" id="stage">
   <section class="side asis" id="asis" aria-label="AS-IS">
     <div class="head"><span class="name">AS-IS</span><span class="depth"><span class="dots" data-dots></span><span><b data-n>0</b> / 5 Depth</span></span></div>
     <div class="phone"><div class="screen" data-screen>
       <img class="shot" data-shot src="img/asis/1.jpg" alt="AS-IS 화면">
       <img class="toast-old" data-toast src="img/asis/toast.png" alt="">
+      <span class="touch" data-touch></span>
     </div></div>
   </section>
   <section class="side tobe" id="tobe" aria-label="TO-BE">
     <div class="head"><span class="name">TO-BE</span><span class="depth"><span class="dots" data-dots></span><span><b data-n>0</b> / 2 Depth</span></span></div>
     <div class="phone"><div class="screen" data-screen>
       <img class="shot" data-shot src="img/tobe/1.jpg" alt="TO-BE 화면">
+      <span class="touch" data-touch></span>
     </div></div>
   </section>
 </main>
-<button class="reset" id="reset" type="button">↺ 처음부터</button>
+<div class="bar">
+  <span class="tip" id="tip">화면을 누르면 직접 해 볼 수 있습니다</span>
+  <button type="button" id="play" hidden>▶ 자동 재생</button>
+  <button type="button" id="reset">↺ 처음부터</button>
+</div>
 
 <script>
 (function(){
@@ -75,26 +91,38 @@
       {img:"img/tobe/4.jpg"}
     ]}
   };
+  // 자동 재생 박자(ms): 이 시각에 그 열의 누를 곳을 누름
+  var BEAT=1300;
+  var PLAN={ asis:[1,2,3,4,5,7], tobe:[1,2,4] };
+  var LOOP_END=10.5; // 박자 단위, 이 뒤에 처음부터 다시
+
   Object.keys(FLOWS).forEach(function(k){ FLOWS[k].states.forEach(function(s){ new Image().src=s.img; }); });
   new Image().src="img/asis/toast.png";
   function pct(v,b){ return (v/b*100).toFixed(3)+"%"; }
 
+  var stage=document.getElementById("stage"), auto=true, autoTimers=[];
+
   function Side(id){
     var root=document.getElementById(id), flow=FLOWS[id];
     var screen=root.querySelector("[data-screen]"), shot=root.querySelector("[data-shot]");
-    var nEl=root.querySelector("[data-n]"), dotsEl=root.querySelector("[data-dots]"), toast=root.querySelector("[data-toast]");
+    var nEl=root.querySelector("[data-n]"), dotsEl=root.querySelector("[data-dots]");
+    var toast=root.querySelector("[data-toast]"), touch=root.querySelector("[data-touch]");
     for(var i=0;i<flow.max;i++) dotsEl.appendChild(document.createElement("i"));
-    var dots=[].slice.call(dotsEl.children), hotEl=null, timers=[], depth=0;
+    var dots=[].slice.call(dotsEl.children), hotEl=null, cur=null, timers=[], depth=0;
     function clear(){ timers.forEach(clearTimeout); timers=[]; }
     function setHot(h,label,fn){
       if(hotEl){ hotEl.remove(); hotEl=null; }
+      cur=h?{hot:h,fn:fn}:null;
       if(!h) return;
       hotEl=document.createElement("button"); hotEl.type="button"; hotEl.className="hot"; hotEl.setAttribute("aria-label",label);
       hotEl.style.left=pct(h[0],402); hotEl.style.top=pct(h[1],874); hotEl.style.width=pct(h[2],402); hotEl.style.height=pct(h[3],874);
-      hotEl.addEventListener("click",function(e){ e.stopPropagation(); fn(); });
-      screen.appendChild(hotEl);
+      hotEl.addEventListener("click",function(e){ e.stopPropagation(); if(auto) stopAuto(); fn(); });
+      screen.insertBefore(hotEl,touch);
     }
-    function paint(){ nEl.textContent=depth; dots.forEach(function(d,i){ d.classList.toggle("on",i<depth); }); }
+    function paint(){
+      nEl.textContent=depth; dots.forEach(function(d,i){ d.classList.toggle("on",i<depth); });
+      root.classList.toggle("done",depth>=flow.max);
+    }
     function go(i){
       clear(); var s=flow.states[i]; shot.src=s.img;
       if(toast) toast.classList.remove("on");
@@ -104,14 +132,52 @@
       paint();
     }
     screen.addEventListener("click",function(){
+      if(auto){ stopAuto(); return; }
       if(!hotEl) return; var h=hotEl; h.classList.remove("flash"); void h.offsetWidth; h.classList.add("flash");
       setTimeout(function(){ h.classList.remove("flash"); },1600);
     });
-    return { reset:function(){ depth=0; go(0); } };
+    return {
+      reset:function(){ depth=0; go(0); },
+      autoTap:function(){
+        if(!cur) return; var h=cur.hot, fn=cur.fn;
+        touch.style.left=pct(h[0]+h[2]/2,402); touch.style.top=pct(h[1]+h[3]/2,874);
+        touch.classList.remove("go"); void touch.offsetWidth; touch.classList.add("go");
+        autoTimers.push(setTimeout(fn,260));
+      }
+    };
   }
-  var sides=[Side("asis"),Side("tobe")];
-  sides.forEach(function(s){ s.reset(); });
-  document.getElementById("reset").addEventListener("click",function(){ sides.forEach(function(s){ s.reset(); }); });
+
+  var sides={asis:Side("asis"),tobe:Side("tobe")};
+  var tip=document.getElementById("tip"), play=document.getElementById("play");
+
+  function clearAuto(){ autoTimers.forEach(clearTimeout); autoTimers=[]; }
+  function runLoop(){
+    clearAuto(); sides.asis.reset(); sides.tobe.reset();
+    Object.keys(PLAN).forEach(function(k){
+      PLAN[k].forEach(function(b){ autoTimers.push(setTimeout(function(){ sides[k].autoTap(); }, b*BEAT)); });
+    });
+    autoTimers.push(setTimeout(runLoop, LOOP_END*BEAT));
+  }
+  function startAuto(){ auto=true; stage.classList.add("auto"); tip.hidden=false; play.hidden=true; runLoop(); }
+  function stopAuto(){ auto=false; clearAuto(); stage.classList.remove("auto"); tip.hidden=true; play.hidden=false; }
+
+  document.getElementById("reset").addEventListener("click",function(){
+    if(auto) runLoop(); else { sides.asis.reset(); sides.tobe.reset(); }
+  });
+  play.addEventListener("click",startAuto);
+
+  // 화면에 보일 때 자동 재생 시작, 안 보이면 멈춤
+  sides.asis.reset(); sides.tobe.reset();
+  var started=false;
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!auto) return;
+        if(e.isIntersecting && !started){ started=true; runLoop(); }
+        else if(!e.isIntersecting && started){ started=false; clearAuto(); sides.asis.reset(); sides.tobe.reset(); }
+      });
+    },{threshold:.4}).observe(stage);
+  } else { runLoop(); }
 })();
 </script>
 </body>
