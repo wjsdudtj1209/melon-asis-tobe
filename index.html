@@ -94,7 +94,7 @@
       {img:"img/asis/3.jpg", hot:[290,742,108,40], label:"맨 처음", count:true},
       {img:"img/asis/4.jpg", hot:[5,742,392,40], label:"재생 중인 곡 바로 뒤", count:true},
       {img:"img/asis/5.jpg", hot:[5,742,285,40], label:"재생 목록에 담기", count:true},
-      {img:"img/asis/6.jpg", hot:[352,740,42,40], label:"재생목록 열기", toast:1000},
+      {img:"img/asis/6.jpg", hot:[352,740,42,40], label:"재생목록 열기", toast:1500},
       {img:"img/asis/list.jpg"}
     ]},
     tobe: { max:2, states:[
@@ -106,8 +106,8 @@
     ]}
   };
   // 자동 재생 박자(ms): 이 시각에 그 열의 누를 곳을 누름
-  var BEAT=1300;
-  var PLAN={ asis:[1,2,3,4,5,7], tobe:[1,2,4] };
+  var BEAT=1800;
+  var PLAN={ asis:[1,2,3,4,5,7], tobe:[1,2,3.5] }; // TO-BE 3.5박: 알림(3초)이 떠 있을 때 열기를 누름
   var LOOP_END=10.5; // 박자 단위, 이 뒤에 처음부터 다시
 
   Object.keys(FLOWS).forEach(function(k){ FLOWS[k].states.forEach(function(s){ new Image().src=s.img; }); });
