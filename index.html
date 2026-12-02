@@ -50,7 +50,7 @@
   .touch{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.6);background:rgba(255,255,255,.45);box-shadow:0 0 0 2px rgba(255,255,255,.85);pointer-events:none;opacity:0}
   .touch.go{animation:tap .55s ease-out forwards}
   @keyframes tap{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
-  .toast-old{position:absolute;left:24.05%;top:81.2%;width:51.9%;opacity:0;transition:opacity .15s;pointer-events:none}
+  .toast-old{position:absolute;left:23.507%;top:77.75%;width:53.109%;opacity:0;transition:opacity .15s;pointer-events:none}
   .toast-old.on{opacity:1}
   @media (max-width:560px){ .head{flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px} .mode{flex-wrap:wrap} }
   @media (prefers-reduced-motion:reduce){ .hot{animation:none} }
@@ -89,12 +89,12 @@
   // 좌표는 402×874 화면 기준 [x, y, w, h]
   var FLOWS = {
     asis: { max:5, states:[
-      {img:"img/asis/1.jpg", hot:[10,252,320,52], label:"곡 누르기", count:true},
-      {img:"img/asis/2.jpg", hot:[312,785,85,65], label:"담기", count:true},
+      {img:"img/asis/1.jpg", hot:[10,320,320,56], label:"곡 누르기", count:true},
+      {img:"img/asis/2.jpg", hot:[318,784,76,66], label:"담기", count:true},
       {img:"img/asis/3.jpg", hot:[290,742,108,40], label:"맨 처음", count:true},
-      {img:"img/asis/4.jpg", hot:[5,740,392,44], label:"재생 중인 곡 바로 뒤", count:true},
-      {img:"img/asis/5.jpg", hot:[5,742,285,42], label:"재생 목록에 담기", count:true},
-      {img:"img/asis/1.jpg", hot:[345,742,40,38], label:"재생목록 열기", toast:1000},
+      {img:"img/asis/4.jpg", hot:[5,742,392,40], label:"재생 중인 곡 바로 뒤", count:true},
+      {img:"img/asis/5.jpg", hot:[5,742,285,40], label:"재생 목록에 담기", count:true},
+      {img:"img/asis/6.jpg", hot:[352,740,42,40], label:"재생목록 열기", toast:1000},
       {img:"img/asis/list.jpg"}
     ]},
     tobe: { max:2, states:[
